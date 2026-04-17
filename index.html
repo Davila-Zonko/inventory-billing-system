@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lumina — Invoice & Billing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink: #0d0d0d;
+    --slate: #1a1a2e;
+    --gold: #c9a84c;
+    --gold-light: #e8c97a;
+    --cream: #f9f5ef;
+    --mist: #f0ebe3;
+    --border: rgba(201,168,76,0.25);
+    --text: #2d2d2d;
+    --sub: #6b6b6b;
+    --card: rgba(255,255,255,0.72);
+    --shadow: 0 20px 60px rgba(0,0,0,0.1);
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    min-height: 100vh;
+    display: flex;
+    overflow: hidden;
+  }
+
+  /* LEFT PANEL */
+  .hero-panel {
+    flex: 1;
+    background: var(--slate);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 3rem;
+    overflow: hidden;
+  }
+
+  .hero-panel::before {
+    content: '';
+    position: absolute;
+    top: -20%;
+    right: -20%;
+    width: 60%;
+    height: 70%;
+    background: radial-gradient(ellipse, rgba(201,168,76,0.18) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero-panel::after {
+    content: '';
+    position: absolute;
+    bottom: -10%;
+    left: -10%;
+    width: 50%;
+    height: 50%;
+    background: radial-gradient(ellipse, rgba(201,168,76,0.10) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    z-index: 2;
+    position: relative;
+  }
+
+  .brand-icon {
+    width: 40px;
+    height: 40px;
+    background: linear-gradient(135deg, var(--gold), var(--gold-light));
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+  }
+
+  .brand-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.6rem;
+    font-weight: 600;
+    color: #fff;
+    letter-spacing: 0.5px;
+  }
+
+  .hero-content {
+    z-index: 2;
+    position: relative;
+  }
+
+  .hero-eyebrow {
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1.5rem;
+  }
+
+  .hero-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.8rem, 4vw, 4.2rem);
+    font-weight: 300;
+    line-height: 1.1;
+    color: #fff;
+    margin-bottom: 1.5rem;
+  }
+
+  .hero-title em {
+    font-style: italic;
+    color: var(--gold-light);
+  }
+
+  .hero-desc {
+    font-size: 0.9rem;
+    line-height: 1.8;
+    color: rgba(255,255,255,0.55);
+    max-width: 340px;
+    margin-bottom: 3rem;
+  }
+
+  .hero-stats {
+    display: flex;
+    gap: 2.5rem;
+  }
+
+  .stat { }
+  .stat-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2rem;
+    font-weight: 600;
+    color: var(--gold-light);
+    line-height: 1;
+  }
+  .stat-label {
+    font-size: 0.72rem;
+    color: rgba(255,255,255,0.4);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-top: 0.3rem;
+  }
+
+  /* Decorative lines */
+  .deco-lines {
+    position: absolute;
+    top: 50%;
+    right: 3rem;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    opacity: 0.15;
+  }
+  .deco-lines span {
+    display: block;
+    height: 1px;
+    background: var(--gold);
+  }
+
+  /* RIGHT PANEL */
+  .auth-panel {
+    width: 520px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 3rem 3.5rem;
+    background: var(--cream);
+    overflow-y: auto;
+  }
+
+  .auth-wrapper {
+    width: 100%;
+    max-width: 400px;
+  }
+
+  .auth-tabs {
+    display: flex;
+    gap: 0;
+    margin-bottom: 2.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .auth-tab {
+    flex: 1;
+    padding: 0.75rem;
+    text-align: center;
+    font-size: 0.82rem;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--sub);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    transition: all 0.3s;
+  }
+  .auth-tab.active {
+    color: var(--gold);
+    border-bottom-color: var(--gold);
+  }
+
+  .auth-heading {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.2rem;
+    font-weight: 300;
+    color: var(--ink);
+    margin-bottom: 0.5rem;
+  }
+
+  .auth-sub {
+    font-size: 0.85rem;
+    color: var(--sub);
+    margin-bottom: 2.5rem;
+    line-height: 1.6;
+  }
+
+  .form-group {
+    margin-bottom: 1.25rem;
+  }
+
+  label {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text);
+    margin-bottom: 0.5rem;
+  }
+
+  input[type="text"],
+  input[type="email"],
+  input[type="password"] {
+    width: 100%;
+    padding: 0.85rem 1rem;
+    border: 1px solid rgba(0,0,0,0.12);
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    color: var(--ink);
+    background: #fff;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  input:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(201,168,76,0.1);
+  }
+
+  .btn-primary {
+    width: 100%;
+    padding: 0.95rem;
+    background: linear-gradient(135deg, #c9a84c, #e8c97a);
+    border: none;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #1a1a00;
+    cursor: pointer;
+    transition: all 0.3s;
+    margin-top: 0.5rem;
+  }
+  .btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 25px rgba(201,168,76,0.4);
+  }
+  .btn-primary:active { transform: translateY(0); }
+
+  .error-msg {
+    background: #fff0f0;
+    border: 1px solid #ffcccc;
+    color: #cc0000;
+    padding: 0.75rem 1rem;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    margin-bottom: 1rem;
+    display: none;
+  }
+  .error-msg.show { display: block; }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+
+  /* AUTH FORM TOGGLE */
+  .auth-form { display: none; }
+  .auth-form.active { display: block; }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    .hero-panel { display: none; }
+    .auth-panel { width: 100%; padding: 2rem 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- LEFT HERO PANEL -->
+<div class="hero-panel">
+  <div class="brand">
+    <div class="brand-icon">⚡</div>
+    <span class="brand-name">Lumina</span>
+  </div>
+
+  <div class="deco-lines">
+    <span style="width:120px"></span>
+    <span style="width:80px"></span>
+    <span style="width:160px"></span>
+    <span style="width:60px"></span>
+    <span style="width:100px"></span>
+  </div>
+
+  <div class="hero-content">
+    <p class="hero-eyebrow">Invoice & Billing System</p>
+    <h1 class="hero-title">Billing that<br>works as<br><em>beautifully</em><br>as you do.</h1>
+    <p class="hero-desc">Create professional invoices, track payments, manage clients, and get clear financial insights — all in one elegant workspace.</p>
+    <div class="hero-stats">
+      <div class="stat">
+        <div class="stat-num">∞</div>
+        <div class="stat-label">Invoices</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">PDF</div>
+        <div class="stat-label">Export</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">Live</div>
+        <div class="stat-label">Reports</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- RIGHT AUTH PANEL -->
+<div class="auth-panel">
+  <div class="auth-wrapper">
+    <div class="auth-tabs">
+      <div class="auth-tab active" onclick="showTab('login')">Sign In</div>
+      <div class="auth-tab" onclick="showTab('register')">Create Account</div>
+    </div>
+
+    <!-- LOGIN FORM -->
+    <div class="auth-form active" id="loginForm">
+      <h2 class="auth-heading">Welcome back.</h2>
+      <p class="auth-sub">Sign in to access your invoices and billing dashboard.</p>
+      <div class="error-msg" id="loginError"></div>
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" id="loginEmail" placeholder="you@example.com">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="loginPassword" placeholder="••••••••">
+      </div>
+      <button class="btn-primary" onclick="handleLogin()">Sign In →</button>
+    </div>
+
+    <!-- REGISTER FORM -->
+    <div class="auth-form" id="registerForm">
+      <h2 class="auth-heading">Get started.</h2>
+      <p class="auth-sub">Create your free account and start sending invoices today.</p>
+      <div class="error-msg" id="registerError"></div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="regName" placeholder="Your name">
+        </div>
+        <div class="form-group">
+          <label>Company</label>
+          <input type="text" id="regCompany" placeholder="Optional">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" id="regEmail" placeholder="you@example.com">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="regPassword" placeholder="Min. 6 characters">
+      </div>
+      <button class="btn-primary" onclick="handleRegister()">Create Account →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = 'api';
+
+function showTab(tab) {
+  document.querySelectorAll('.auth-tab').forEach((t,i) => {
+    t.classList.toggle('active', (i === 0 && tab === 'login') || (i === 1 && tab === 'register'));
+  });
+  document.getElementById('loginForm').classList.toggle('active', tab === 'login');
+  document.getElementById('registerForm').classList.toggle('active', tab === 'register');
+}
+
+function showError(id, msg) {
+  const el = document.getElementById(id);
+  el.textContent = msg;
+  el.classList.add('show');
+}
+
+async function handleLogin() {
+  const email = document.getElementById('loginEmail').value.trim();
+  const password = document.getElementById('loginPassword').value;
+  document.getElementById('loginError').classList.remove('show');
+  if (!email || !password) return showError('loginError', 'Please fill in all fields.');
+  try {
+    const r = await fetch(`${API}/auth.php?action=login`, {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ email, password })
+    });
+    const d = await r.json();
+    if (d.success) {
+      sessionStorage.setItem('user', JSON.stringify(d.user));
+      window.location.href = 'app.html';
+    } else showError('loginError', d.error || 'Login failed.');
+  } catch(e) { showError('loginError', 'Connection error. Please try again.'); }
+}
+
+async function handleRegister() {
+  const name = document.getElementById('regName').value.trim();
+  const company = document.getElementById('regCompany').value.trim();
+  const email = document.getElementById('regEmail').value.trim();
+  const password = document.getElementById('regPassword').value;
+  document.getElementById('registerError').classList.remove('show');
+  if (!name || !email || !password) return showError('registerError', 'Please fill all required fields.');
+  try {
+    const r = await fetch(`${API}/auth.php?action=register`, {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ name, company_name: company, email, password })
+    });
+    const d = await r.json();
+    if (d.success) {
+      sessionStorage.setItem('user', JSON.stringify(d.user));
+      window.location.href = 'app.html';
+    } else showError('registerError', d.error || 'Registration failed.');
+  } catch(e) { showError('registerError', 'Connection error. Please try again.'); }
+}
+
+// Enter key support
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter') {
+    if (document.getElementById('loginForm').classList.contains('active')) handleLogin();
+    else handleRegister();
+  }
+});
+</script>
+</body>
+</html>
